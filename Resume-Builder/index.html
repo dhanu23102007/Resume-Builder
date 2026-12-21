@@ -1,0 +1,898 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elevate Resume Builder</title>
+
+<style>
+:root{
+ --bg:#080c1d;
+ --panel:#111a35;
+ --panel2:#182447;
+ --accent:#9865ff;
+ --text:#f3f1ff;
+ --muted:#a5aecb;
+ --line:#293456;
+ --paper:#ffffff;
+ --ink:#22243a;
+ --resume-accent:#7549c9;
+ --resume-font:Arial,sans-serif;
+ --resume-size:13px;
+ --section-gap:22px;
+ --name-x:0px;
+ --name-y:0px;
+ --body-x:0px;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:var(--bg);color:var(--text);transition:.3s;
+}
+body.light{
+ --bg:#edf0fb;
+ --panel:#ffffff;
+ --panel2:#f2efff;
+ --text:#22243a;
+ --muted:#6e7694;
+ --line:#dce0f0;
+}
+
+/* HEADER */
+header{
+ background:linear-gradient(110deg,#101a3c,#28154d,#111b3c);
+ padding:20px 4%;
+ display:flex;align-items:center;
+ justify-content:space-between;gap:15px;flex-wrap:wrap;
+ border-bottom:1px solid #54417e;
+}
+.brand{display:flex;align-items:center;gap:13px}
+.brand-icon{
+ width:44px;height:44px;border-radius:13px;
+ background:linear-gradient(135deg,#7044da,#c16bfa);
+ display:grid;place-items:center;font-size:23px;color:white;
+}
+.brand h1{
+ font-size:21px;margin:0;
+ color:#ffffff!important;
+}
+.brand p{
+ margin:5px 0 0;color:#d3c5ff!important;font-size:12px;
+}
+.header-actions{display:flex;gap:9px;flex-wrap:wrap}
+button{
+ border:0;border-radius:9px;padding:11px 15px;
+ cursor:pointer;
+ background:linear-gradient(120deg,#7445d4,#a45df0);
+ color:white;font-weight:600;transition:.2s;
+}
+button:hover{filter:brightness(1.13);transform:translateY(-1px)}
+.secondary{
+ background:var(--panel2);color:var(--text);
+ border:1px solid var(--line);
+}
+
+.app{max-width:1600px;margin:auto;padding:22px}
+.toolbar{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;
+}
+.toolbar h2{font-size:20px;margin:0}
+.toolbar p{font-size:12px;color:var(--muted);margin:5px 0}
+.status{font-size:12px;color:#a68aff}
+
+.layout{
+ display:grid;
+ grid-template-columns:minmax(310px,450px) minmax(400px,1fr);
+ gap:20px;align-items:start;
+}
+.panel{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:15px;padding:20px;min-width:0;
+ box-shadow:0 8px 30px #00000015;
+}
+.panel-title{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;margin-bottom:15px;
+}
+.panel-title h2{font-size:17px;margin:0}
+.tag{
+ background:#7549c930;color:#b99bff;
+ border:1px solid #7650c4;
+ padding:5px 9px;border-radius:20px;font-size:10px;
+}
+.group{border-top:1px solid var(--line);padding-top:15px;margin-top:16px}
+.group h3{
+ color:#ae8bff;font-size:13px;
+ text-transform:uppercase;letter-spacing:1px;margin:0 0 12px;
+}
+label{
+ display:block;font-size:12px;font-weight:bold;
+ margin:11px 0 6px;color:var(--muted);
+}
+input,textarea,select{
+ width:100%;padding:10px 12px;
+ border:1px solid var(--line);border-radius:8px;
+ background:var(--bg);color:var(--text);outline:none;
+}
+input:focus,textarea:focus,select:focus{
+ border-color:var(--accent);
+ box-shadow:0 0 0 2px #9865ff22;
+}
+input[type=color]{height:42px;padding:4px;cursor:pointer}
+input[type=range]{padding:0;accent-color:#9865ff}
+input[type=checkbox]{width:auto;accent-color:#9865ff}
+textarea{min-height:75px;resize:vertical;line-height:1.5}
+.control-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.checkline{
+ display:flex;align-items:center;gap:9px;
+ margin:12px 0;color:var(--muted);font-size:12px;
+}
+.button-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.button-row button{font-size:12px}
+.hint{font-size:11px;color:var(--muted);line-height:1.6}
+
+.preview-panel{position:sticky;top:10px}
+.preview-top{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px;
+}
+.preview-top h2{font-size:17px;margin:0}
+.preview-area{
+ background:#252b45;border-radius:12px;padding:22px;
+ overflow:auto;min-height:650px;
+}
+#resume{
+ width:794px;min-height:1123px;margin:0 auto;
+ padding:52px 57px;background:var(--paper);color:var(--ink);
+ font-family:var(--resume-font);font-size:var(--resume-size);
+ line-height:1.6;box-shadow:0 8px 30px #0005;
+ overflow-wrap:anywhere;position:relative;
+}
+#resume .resume-header{
+ text-align:var(--header-align,left);
+ margin-bottom:26px;
+ transform:translate(var(--name-x),var(--name-y));
+}
+#resume h1{
+ font-size:32px;line-height:1.2;margin:0 0 8px;color:var(--ink);
+}
+#resume .contact{color:#666b7d;font-size:12px;line-height:1.8}
+#photoPreview{
+ width:105px;height:105px;object-fit:cover;border-radius:50%;
+ display:none;border:3px solid var(--resume-accent);margin-bottom:12px;
+}
+#resume .resume-header.photo-left,
+#resume .resume-header.photo-right{
+ display:flex;align-items:center;gap:22px;
+}
+#resume .photo-right{flex-direction:row-reverse}
+#resume .resume-header.photo-left .header-content,
+#resume .resume-header.photo-right .header-content{flex:1}
+#resume .resume-section{
+ margin-top:var(--section-gap);
+ transform:translateX(var(--body-x));
+ break-inside:avoid;
+}
+#resume .resume-section h2{
+ font-size:15px;text-transform:uppercase;
+ letter-spacing:1.3px;color:var(--resume-accent);
+ border-bottom:2px solid var(--resume-accent);
+ padding-bottom:6px;margin:0 0 9px;
+}
+#resume .resume-section p{
+ margin:0;white-space:pre-line;line-height:1.7;
+ text-align:var(--body-align,left);
+}
+#resume .resume-section[draggable=true]{cursor:grab}
+#resume .resume-section.dragging{opacity:.35}
+#resume .resume-section.drag-over{outline:2px dashed var(--resume-accent)}
+#resume .resume-section[contenteditable=true]{outline:2px dashed var(--resume-accent)}
+#resume .resume-section h2[contenteditable=true],
+#resume .resume-section p[contenteditable=true],
+#resume .resume-header h1[contenteditable=true]{outline:1px dashed #aaa}
+
+/* TEMPLATES */
+#resume.t1 .resume-header{border-bottom:4px solid var(--resume-accent);padding-bottom:20px}
+#resume.t2{font-family:Georgia,serif}
+#resume.t2 .resume-header{text-align:center;border-bottom:1px solid #aaa;padding-bottom:20px}
+#resume.t3{border-left:13px solid var(--resume-accent)}
+#resume.t3 .resume-section h2{border-bottom:0;border-left:4px solid var(--resume-accent);padding-left:10px}
+#resume.t4 .resume-header{background:#f1edfa;padding:22px;border-radius:7px}
+#resume.t4 .resume-header h1{color:var(--resume-accent)}
+#resume.t5{border-top:15px solid var(--resume-accent)}
+#resume.t5 .resume-section h2{background:#f1edfa;padding:8px 10px;border:0;border-left:4px solid var(--resume-accent)}
+#resume.t6{font-family:Georgia,serif}
+#resume.t6 .resume-header{text-align:center;padding-bottom:18px}
+#resume.t6 .resume-header h1{font-weight:normal;letter-spacing:3px}
+#resume.t6 .resume-section h2{text-align:center;border-bottom:1px solid var(--resume-accent)}
+#resume.t7 .resume-header{display:block;border-bottom:1px solid #aaa;padding-bottom:20px}
+#resume.t7 .resume-section{border-left:2px solid var(--resume-accent);padding-left:15px}
+#resume.t8 .resume-header{background:#202c4e;color:white;padding:25px;border-radius:8px}
+#resume.t8 .resume-header h1{color:white}
+#resume.t8 .resume-header .contact{color:#ded8f7}
+#resume.t8 .resume-section h2{letter-spacing:2px}
+#resume.custom .resume-header{border-bottom:3px solid var(--resume-accent);padding-bottom:18px}
+#resume.custom .resume-section h2{border-bottom:1px solid var(--resume-accent)}
+
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+
+/* PRINT */
+@media print{
+ @page{size:A4;margin:0}
+ body{background:white!important}
+ header,.toolbar,.editor-panel,footer,.preview-top{display:none!important}
+ .app{padding:0;margin:0}
+ .layout{display:block}
+ .preview-panel{position:static;padding:0;border:0;box-shadow:none}
+ .preview-area{padding:0;background:white;overflow:visible}
+ #resume{
+  width:210mm!important;min-height:297mm;max-width:none;
+  margin:0;padding:15mm;box-shadow:none;transform:none!important;
+ }
+ #resume .resume-section{break-inside:avoid}
+}
+@media(max-width:1050px){
+ .layout{grid-template-columns:1fr}
+ .preview-panel{position:static}
+}
+@media(max-width:600px){
+ .app{padding:10px}
+ .panel{padding:14px}
+ .preview-area{padding:10px}
+ #resume{transform-origin:top left}
+ .control-grid{grid-template-columns:1fr 1fr}
+ header{padding:15px}
+ .header-actions button{padding:9px;font-size:11px}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="brand">
+  <div class="brand-icon">✦</div>
+  <div>
+   <h1>Elevate Resume Builder</h1>
+   <p>Build Your Profile. Elevate Your Future.</p>
+  </div>
+ </div>
+ <div class="header-actions">
+  <button class="secondary" onclick="toggleAppTheme()">☀ / ☾ Day & Night</button>
+  <button onclick="downloadPDF()">↓ Export PDF</button>
+ </div>
+</header>
+
+<div class="app">
+ <div class="toolbar">
+  <div>
+   <h2>Professional Resume Workspace</h2>
+   <p>Create · Customize · Preview · Download.<p>
+  </div>
+  <div class="status" id="saveStatus">● Ready to create</div>
+ </div>
+
+ <div class="layout">
+
+ <section class="panel editor-panel">
+  <div class="panel-title">
+   <h2>✎ Resume Editor</h2>
+   <span class="tag">CUSTOMIZE</span>
+  </div>
+
+  <div class="group" style="border:0;padding:0;margin:0">
+   <h3>01 / Personal Details</h3>
+   <label>Full Name</label>
+   <input id="name" placeholder="Enter your full name">
+   <label>Email Address</label>
+   <input id="email" placeholder="your@email.com">
+   <label>Phone Number</label>
+   <input id="phone" placeholder="+91 9876543210">
+   <label>Location</label>
+   <input id="location" placeholder="City, State, Country">
+   <label>LinkedIn / Portfolio / Website</label>
+   <input id="website" placeholder="Your professional link">
+
+   <div class="checkline">
+    <input type="checkbox" id="usePhoto">
+    <span>Include a profile picture (optional)</span>
+   </div>
+   <div id="photoControls" style="display:none">
+    <label>Choose Profile Picture</label>
+    <input type="file" id="photoInput" accept="image/*">
+    <label>Photo Position</label>
+    <select id="photoPosition">
+     <option value="left">Left</option>
+     <option value="right">Right</option>
+    </select>
+   </div>
+  </div>
+
+  <div class="group">
+   <h3>02 / About You</h3>
+   <label>Professional Summary</label>
+   <textarea id="summary" placeholder="Write a short professional introduction..."></textarea>
+  </div>
+  <div class="group">
+   <h3>03 / Education</h3>
+   <textarea id="education" placeholder="Degree – College Name&#10;Year – Percentage / CGPA"></textarea>
+  </div>
+  <div class="group">
+   <h3>04 / Skills</h3>
+   <textarea id="skills" placeholder="HTML, CSS, Java, Python, Communication..."></textarea>
+  </div>
+  <div class="group">
+   <h3>05 / Experience</h3>
+   <textarea id="experience" placeholder="Job title – Company&#10;Responsibilities and achievements..."></textarea>
+  </div>
+  <div class="group">
+   <h3>06 / Projects</h3>
+   <textarea id="projects" placeholder="Project name&#10;Description and technologies used..."></textarea>
+  </div>
+  <div class="group">
+   <h3>07 / Certifications</h3>
+   <textarea id="certifications" placeholder="Certificate name – Organization"></textarea>
+  </div>
+  <div class="group">
+   <h3>08 / Languages</h3>
+   <textarea id="languages" placeholder="English, Tamil, Hindi..."></textarea>
+  </div>
+
+  <div class="group">
+   <h3>09 / Resume Templates</h3>
+   <label>Select a Template</label>
+   <select id="template">
+    <option value="t1">01 – Professional Classic</option>
+    <option value="t2">02 – Elegant Serif</option>
+    <option value="t3">03 – Modern Sidebar Style</option>
+    <option value="t4">04 – Soft Creative</option>
+    <option value="t5">05 – Corporate Executive</option>
+    <option value="t6">06 – Minimal Elegant</option>
+    <option value="t7">07 – Timeline Inspired</option>
+    <option value="t8">08 – Premium Dark Header</option>
+    <option value="custom">09 – My Own Template</option>
+   </select>
+   <p class="hint">Choose a template and customize its design.</p>
+  </div>
+
+  <div class="group">
+   <h3>10 / Your Own Colours</h3>
+   <div class="control-grid">
+    <div><label>Accent Colour</label><input type="color" id="accentColor" value="#7549c9"></div>
+    <div><label>Paper Colour</label><input type="color" id="paperColor" value="#ffffff"></div>
+    <div><label>Text Colour</label><input type="color" id="inkColor" value="#22243a"></div>
+   </div>
+  </div>
+
+  <div class="group">
+   <h3>11 / Typography</h3>
+   <label>Font Family</label>
+   <select id="fontFamily">
+    <option value="Arial, sans-serif">Arial</option>
+    <option value="'Georgia', serif">Georgia</option>
+    <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+    <option value="'Verdana', sans-serif">Verdana</option>
+    <option value="'Tahoma', sans-serif">Tahoma</option>
+    <option value="'Times New Roman', serif">Times New Roman</option>
+    <option value="'Courier New', monospace">Courier New</option>
+    <option value="'Palatino Linotype', serif">Palatino</option>
+   </select>
+   <label>Body Font Size: <span id="fontValue">13</span> px</label>
+   <input type="range" id="fontSize" min="10" max="20" value="13">
+   <label>Name Font Size: <span id="nameValue">32</span> px</label>
+   <input type="range" id="nameSize" min="22" max="48" value="32">
+   <label>Section Spacing: <span id="gapValue">22</span> px</label>
+   <input type="range" id="sectionGap" min="8" max="45" value="22">
+  </div>
+
+  <div class="group">
+   <h3>12 / Text Position & Alignment</h3>
+   <label>Name Alignment</label>
+   <select id="headerAlign">
+    <option value="left">Left</option>
+    <option value="center">Center</option>
+    <option value="right">Right</option>
+   </select>
+   <label>Section Text Alignment</label>
+   <select id="bodyAlign">
+    <option value="left">Left</option>
+    <option value="center">Center</option>
+    <option value="right">Right</option>
+    <option value="justify">Justify</option>
+   </select>
+   <label>Move Name Horizontally: <span id="nameXValue">0</span> px</label>
+   <input type="range" id="nameX" min="-80" max="80" value="0">
+   <label>Move Name Vertically: <span id="nameYValue">0</span> px</label>
+   <input type="range" id="nameY" min="-40" max="40" value="0">
+   <label>Move Body Horizontally: <span id="bodyXValue">0</span> px</label>
+   <input type="range" id="bodyX" min="-60" max="60" value="0">
+   <p class="hint">Drag sections in the preview to change their order.</p>
+  </div>
+
+  <div class="group">
+   <h3>13 / Edit Preview Text</h3>
+   <div class="checkline">
+    <input type="checkbox" id="editPreview">
+    <span>Enable direct text editing in preview</span>
+   </div>
+   <p class="hint">Edit the name, section headings and content directly in the preview.</p>
+  </div>
+
+  <div class="group">
+   <h3>14 / Import & Export</h3>
+   <div class="button-row">
+    <button onclick="saveData()">Save Resume</button>
+    <button class="secondary" onclick="loadSaved()">Load Saved</button>
+   </div>
+   <div class="button-row">
+    <button onclick="exportJSON()">Export JSON</button>
+    <button class="secondary" onclick="openImport()">Import JSON</button>
+    <input type="file" id="jsonInput" accept=".json,application/json" hidden>
+   </div>
+   <div class="button-row">
+    <button onclick="downloadPDF()">Export PDF</button>
+    <button class="secondary" onclick="resetForm()">Reset</button>
+   </div>
+   <p class="hint">
+    Export JSON downloads all resume details and your optional picture.
+    Import JSON restores a previously exported resume.
+   </p>
+  </div>
+ </section>
+
+ <section class="panel preview-panel">
+  <div class="preview-top">
+   <div>
+    <h2>Live Resume Preview</h2>
+    <p class="hint">A4 document · Drag sections to rearrange</p>
+   </div>
+   <button onclick="downloadPDF()">↓ PDF</button>
+  </div>
+
+  <div class="preview-area">
+   <article id="resume" class="t1">
+    <div class="resume-header" id="resumeHeader">
+     <img id="photoPreview" alt="Profile picture">
+     <div class="header-content">
+      <h1 id="outName">Your Name</h1>
+      <div class="contact" id="outContact">Email | Phone | Location</div>
+      <div class="contact" id="outWebsite"></div>
+     </div>
+    </div>
+    <div id="sections"></div>
+   </article>
+  </div>
+ </section>
+ </div>
+</div>
+
+<footer>RESUME STUDIO PRO · Create your professional identity · Made with ✦</footer>
+
+<script>
+const fieldIds=[
+ 'name','email','phone','location','website',
+ 'summary','education','skills','experience',
+ 'projects','certifications','languages'
+];
+
+const settingsIds=[
+ 'template','accentColor','paperColor','inkColor',
+ 'fontFamily','fontSize','nameSize','sectionGap',
+ 'headerAlign','bodyAlign','nameX','nameY','bodyX',
+ 'photoPosition'
+];
+
+const sectionDetails=[
+ ['summary','Professional Summary'],
+ ['education','Education'],
+ ['skills','Skills'],
+ ['experience','Work Experience'],
+ ['projects','Projects'],
+ ['certifications','Certifications'],
+ ['languages','Languages']
+];
+
+let photoData='';
+let dragging=null;
+let editMode=false;
+
+const $=id=>document.getElementById(id);
+const get=id=>$(id).value;
+
+function showStatus(message){
+ $('saveStatus').textContent='● '+message;
+}
+
+// APP DAY AND NIGHT SWITCH
+function toggleAppTheme(){
+ document.body.classList.toggle('light');
+ const mode=document.body.classList.contains('light')?'light':'dark';
+ localStorage.setItem('resumeAppTheme',mode);
+}
+
+// UPDATE RESUME
+function update(){
+ $('outName').textContent=get('name').trim()||'Your Name';
+
+ const contact=['email','phone','location'].map(get).filter(Boolean);
+ $('outContact').textContent=contact.join(' | ')||'Email | Phone | Location';
+ $('outWebsite').textContent=get('website');
+
+ const header=$('resumeHeader');
+ header.className='resume-header';
+
+ const photo=$('photoPreview');
+ if($('usePhoto').checked && photoData){
+  photo.src=photoData;
+  photo.style.display='block';
+  header.classList.add('photo-'+get('photoPosition'));
+ }else{
+  photo.style.display='none';
+ }
+
+ const container=$('sections');
+ const oldOrder=[...container.children].map(el=>el.dataset.field);
+ const order=[...new Set([...oldOrder,...sectionDetails.map(s=>s[0])])];
+
+ container.innerHTML='';
+
+ order.forEach(field=>{
+  const info=sectionDetails.find(s=>s[0]===field);
+  if(!info)return;
+
+  const value=get(field).trim();
+  if(!value)return;
+
+  const section=document.createElement('section');
+  section.className='resume-section';
+  section.draggable=true;
+  section.dataset.field=field;
+
+  const title=document.createElement('h2');
+  title.textContent=info[1];
+
+  const content=document.createElement('p');
+  content.textContent=value;
+
+  section.append(title,content);
+  container.append(section);
+ });
+
+ applyDesign();
+ enableDragging();
+ applyEditMode();
+ showStatus('Changes updated');
+}
+
+// DESIGN SETTINGS
+function applyDesign(){
+ $('resume').className=get('template');
+
+ const root=document.documentElement.style;
+ root.setProperty('--resume-accent',get('accentColor'));
+ root.setProperty('--paper',get('paperColor'));
+ root.setProperty('--ink',get('inkColor'));
+ root.setProperty('--resume-font',get('fontFamily'));
+ root.setProperty('--resume-size',get('fontSize')+'px');
+ root.setProperty('--section-gap',get('sectionGap')+'px');
+ root.setProperty('--name-x',get('nameX')+'px');
+ root.setProperty('--name-y',get('nameY')+'px');
+ root.setProperty('--body-x',get('bodyX')+'px');
+ root.setProperty('--header-align',get('headerAlign'));
+ root.setProperty('--body-align',get('bodyAlign'));
+
+ $('outName').style.fontSize=get('nameSize')+'px';
+
+ $('fontValue').textContent=get('fontSize');
+ $('nameValue').textContent=get('nameSize');
+ $('gapValue').textContent=get('sectionGap');
+ $('nameXValue').textContent=get('nameX');
+ $('nameYValue').textContent=get('nameY');
+ $('bodyXValue').textContent=get('bodyX');
+}
+
+// DRAG AND DROP
+function enableDragging(){
+ document.querySelectorAll('.resume-section').forEach(section=>{
+  section.addEventListener('dragstart',e=>{
+   if(editMode){e.preventDefault();return}
+   dragging=section;
+   section.classList.add('dragging');
+   e.dataTransfer.effectAllowed='move';
+  });
+
+  section.addEventListener('dragover',e=>{
+   e.preventDefault();
+   if(!dragging||dragging===section)return;
+   section.classList.add('drag-over');
+   const rect=section.getBoundingClientRect();
+   const after=e.clientY>rect.top+rect.height/2;
+   section.parentNode.insertBefore(
+    dragging,after?section.nextSibling:section
+   );
+  });
+
+  section.addEventListener('dragleave',()=>{
+   section.classList.remove('drag-over');
+  });
+
+  section.addEventListener('drop',e=>{
+   e.preventDefault();
+   section.classList.remove('drag-over');
+  });
+
+  section.addEventListener('dragend',()=>{
+   section.classList.remove('dragging');
+   document.querySelectorAll('.resume-section')
+    .forEach(s=>s.classList.remove('drag-over'));
+   dragging=null;
+   showStatus('Section order updated');
+  });
+ });
+}
+
+// DIRECT PREVIEW EDITING
+function applyEditMode(){
+ const editable=$('editPreview').checked;
+ $('outName').contentEditable=editable;
+
+ document.querySelectorAll('#sections h2,#sections p')
+  .forEach(el=>el.contentEditable=editable);
+
+ $('outName').oninput=editable?()=>{
+  $('name').value=$('outName').textContent;
+  showStatus('Name edited');
+ }:null;
+
+ document.querySelectorAll('#sections .resume-section').forEach(section=>{
+  const field=section.dataset.field;
+  const heading=section.querySelector('h2');
+  const content=section.querySelector('p');
+
+  heading.oninput=editable?()=>{
+   const info=sectionDetails.find(s=>s[0]===field);
+   if(info)info[1]=heading.textContent;
+  }:null;
+
+  content.oninput=editable?()=>{
+   $(field).value=content.textContent;
+   showStatus('Preview text edited');
+  }:null;
+ });
+}
+
+// COLLECT ALL DATA
+function collectData(){
+ const data={};
+
+ fieldIds.forEach(id=>data[id]=$(id).value);
+ settingsIds.forEach(id=>data[id]=$(id).value);
+
+ data.usePhoto=$('usePhoto').checked;
+ data.photoData=photoData;
+ data.sectionOrder=[...$('sections').children]
+  .map(el=>el.dataset.field);
+
+ return data;
+}
+
+// VALIDATE AND RESTORE DATA
+function applyData(data){
+ if(!data||typeof data!=='object'||Array.isArray(data)){
+  throw new Error('Invalid resume data');
+ }
+
+ fieldIds.forEach(id=>{
+  if(typeof data[id]==='string')$(id).value=data[id];
+ });
+
+ settingsIds.forEach(id=>{
+  if(typeof data[id]==='string')$(id).value=data[id];
+ });
+
+ $('usePhoto').checked=data.usePhoto===true;
+ photoData=typeof data.photoData==='string'?data.photoData:'';
+ $('photoControls').style.display=data.usePhoto?'block':'none';
+
+ update();
+
+ if(Array.isArray(data.sectionOrder)){
+  const container=$('sections');
+  data.sectionOrder.forEach(field=>{
+   const section=[...container.children]
+    .find(el=>el.dataset.field===field);
+   if(section)container.append(section);
+  });
+  enableDragging();
+ }
+}
+
+// SAVE TO BROWSER
+function saveData(){
+ try{
+  localStorage.setItem('resumeStudioData',JSON.stringify(collectData()));
+  showStatus('Saved successfully');
+  alert('Your resume has been saved successfully!');
+ }catch(e){
+  alert('Unable to save. The picture may be too large. Try a smaller picture.');
+ }
+}
+
+// LOAD FROM BROWSER
+function loadSaved(){
+ const saved=localStorage.getItem('resumeStudioData');
+
+ if(!saved){
+  alert('No saved resume found. Save your resume first.');
+  return;
+ }
+
+ try{
+  applyData(JSON.parse(saved));
+  showStatus('Saved resume loaded');
+  alert('Your saved resume has been loaded!');
+ }catch(e){
+  alert('Unable to load saved resume.');
+ }
+}
+
+// EXPORT JSON FILE
+function exportJSON(){
+ try{
+  const data=JSON.stringify(collectData(),null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='My-Resume-Studio-Data.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showStatus('JSON exported successfully');
+ }catch(e){
+  alert('Export failed. Please try again.');
+ }
+}
+
+// IMPORT JSON FILE
+function openImport(){
+ $('jsonInput').click();
+}
+
+$('jsonInput').addEventListener('change',e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ if(!file.name.toLowerCase().endsWith('.json')){
+  alert('Please select a JSON resume file.');
+  e.target.value='';
+  return;
+ }
+
+ const reader=new FileReader();
+
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   applyData(data);
+   showStatus('Imported successfully');
+   alert('Your resume has been imported successfully!');
+  }catch(err){
+   alert('Invalid JSON file. Please select a file exported from Resume Studio Pro.');
+  }
+ };
+
+ reader.onerror=()=>alert('Unable to read the selected file.');
+ reader.readAsText(file);
+ e.target.value='';
+});
+
+// PROFILE PICTURE
+$('usePhoto').addEventListener('change',()=>{
+ $('photoControls').style.display=
+  $('usePhoto').checked?'block':'none';
+ update();
+});
+
+$('photoInput').addEventListener('change',e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith('image/')){
+  alert('Please select an image file.');
+  return;
+ }
+
+ if(file.size>3*1024*1024){
+  alert('Please choose a picture smaller than 3 MB.');
+  e.target.value='';
+  return;
+ }
+
+ const reader=new FileReader();
+ reader.onload=()=>{
+  photoData=reader.result;
+  update();
+ };
+ reader.readAsDataURL(file);
+});
+
+// PDF EXPORT
+function downloadPDF(){
+ window.print();
+}
+
+// RESET
+function resetForm(){
+ if(!confirm('Are you sure you want to reset all resume details?'))return;
+
+ fieldIds.forEach(id=>$(id).value='');
+
+ $('template').value='t1';
+ $('accentColor').value='#7549c9';
+ $('paperColor').value='#ffffff';
+ $('inkColor').value='#22243a';
+ $('fontFamily').value='Arial, sans-serif';
+ $('fontSize').value='13';
+ $('nameSize').value='32';
+ $('sectionGap').value='22';
+ $('headerAlign').value='left';
+ $('bodyAlign').value='left';
+ $('nameX').value='0';
+ $('nameY').value='0';
+ $('bodyX').value='0';
+
+ $('usePhoto').checked=false;
+ $('photoControls').style.display='none';
+ $('photoInput').value='';
+ $('editPreview').checked=false;
+
+ photoData='';
+ update();
+ showStatus('Reset complete');
+}
+
+// CONNECT INPUTS
+fieldIds.forEach(id=>{
+ $(id).addEventListener('input',update);
+});
+
+[
+ 'template','accentColor','paperColor','inkColor',
+ 'fontFamily','fontSize','nameSize','sectionGap',
+ 'headerAlign','bodyAlign','nameX','nameY','bodyX',
+ 'photoPosition'
+].forEach(id=>{
+ $(id).addEventListener('input',update);
+ $(id).addEventListener('change',update);
+});
+
+$('editPreview').addEventListener('change',()=>{
+ editMode=$('editPreview').checked;
+ applyEditMode();
+});
+
+// RESTORE APP THEME
+if(localStorage.getItem('resumeAppTheme')==='light'){
+ document.body.classList.add('light');
+}
+
+// INITIAL DISPLAY
+const existing=localStorage.getItem('resumeStudioData');
+
+if(existing){
+ try{
+  applyData(JSON.parse(existing));
+ }catch(e){
+  update();
+ }
+}else{
+ update();
+}
+</script>
+</body>
+</html>
